@@ -4,18 +4,20 @@
 
 //?------------------[TYPES]------------------
 
-typedef enum{
+typedef enum {
     FALSE,
     TRUE
 } bool;
 
-//?------------------[BLOCKS]------------------
+//?------------------[FLAGS]------------------
 
 void voidBlock(char * name);
 
 void createTar(char * arc, char ** names, int l);
 
 void appendTar(char * arc, char ** names, int l);
+
+void listTar(char * arc);
 
 //?------------------[MAIN]------------------
 
@@ -58,6 +60,12 @@ int main(int ac, char** av){
         if (archiveIndex>0){
             appendTar(av[archiveIndex], fileNames, fileCount);
             voidBlock(av[archiveIndex]);
+        }
+    }
+
+    else if (flags[2]){
+        if (archiveIndex>0){
+            listTar(av[archiveIndex]);
         }
     }
     return 0;

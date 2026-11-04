@@ -2,9 +2,18 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
+#include <stdlib.h>
 #include <fcntl.h>
 #include <pwd.h>
 #include <grp.h>
+
+//?------------------[TYPES]------------------
+
+typedef enum {
+    FALSE,
+    TRUE
+} bool;
+
 
 //?------------------[TOOLS]------------------
 
@@ -84,4 +93,29 @@ int blockcount(int file){
         count++;
     }
     return count;
+}
+
+int seekSize(int file, int block){
+    int size = 0;
+    char * size_c = malloc(11);
+    lseek(file, block*512 + 124, 0);
+    read(file, size_c, 11);
+    for (int i = 10, fact = 1; i>=0; i--, fact *= 8){
+        size += (size_c[i]-'0')*fact;
+    }
+    return size;
+}
+
+bool isEnd(int file, int block){
+    char c;
+    lseek(file, block*512, 0);
+    read(file, &c, 1);
+    if (c == '\0'){
+        lseek(file, (block+1)*512, 0);
+        read(file, &c, 1);
+        if (c == '\0'){
+            return 1;
+        }
+    }
+    return 0;
 }
