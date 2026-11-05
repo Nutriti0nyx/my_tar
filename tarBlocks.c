@@ -79,14 +79,14 @@ int fContent(int fileArc, char * name, int block){
     return (count-1)/512;
 }
 
-void voidBlock(char * name){
+void voidBlock(int file){
     int i = 0;
-    int file = open(name, O_WRONLY | O_APPEND);
+    lseek(file, 0, SEEK_END);
     fileWrite(file,"",0,1024);
-    close(file);
 }
 
 int blockcount(int file){
+    lseek(file, 0, 0);
     int count = 0;
     char _[512];
     while(read(file,&_,512)>0){
@@ -95,7 +95,7 @@ int blockcount(int file){
     return count;
 }
 
-int seekSize(int file, int block){
+size_t seekSize(int file, int block){
     int size = 0;
     char * size_c = malloc(11);
     lseek(file, block*512 + 124, 0);
@@ -104,6 +104,17 @@ int seekSize(int file, int block){
         size += (size_c[i]-'0')*fact;
     }
     return size;
+}
+
+time_t seekMTime(int file, int block){
+    int mTime = 0;
+    char * mTime_c = malloc(11);
+    lseek(file, block*512 + 136, 0);
+    read(file, mTime_c, 11);
+    for (int i = 10, fact = 1; i>=0; i--, fact *= 8){
+        mTime += (mTime_c[i]-'0')*fact;
+    }
+    return mTime;
 }
 
 bool isEnd(int file, int block){
@@ -118,4 +129,34 @@ bool isEnd(int file, int block){
         }
     }
     return 0;
+}
+
+int posInTar(int file, char * name){
+    char c = -1;
+    int i;
+    bool similar;
+    for (int block; !isEnd(file, block); block++){
+        i = 0;
+        similar = TRUE;
+        lseek(file, block*512 + 345, 0);
+        read(file, &c, 1);
+        while (c != '\0' && name[i] != '\0'){ 
+            if (c != name[i++]){
+                similar = FALSE;
+            }
+            read(file, &c, 1);
+        }
+        lseek(file, block*512,0);
+        read(file, &c, 1);
+        while (i < 100 && c != '\0' && name[i] != '\0'){
+            if (c != name[i++]){
+                similar = FALSE;
+            }
+            read(file, &c, 1);
+        }
+        if (similar && name[i] == '\0' && c == '\0'){
+            return block;
+        }
+    }
+    return -1;
 }

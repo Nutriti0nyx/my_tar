@@ -11,13 +11,13 @@ typedef enum {
 
 //?------------------[FLAGS]------------------
 
-void voidBlock(char * name);
-
 void createTar(char * arc, char ** names, int l);
 
 void appendTar(char * arc, char ** names, int l);
 
 void listTar(char * arc);
+
+void addIfNewTar(char * arc, char ** names, int l);
 
 //?------------------[MAIN]------------------
 
@@ -54,18 +54,18 @@ int main(int ac, char** av){
     if (flags[0]){
         if (archiveIndex>0){
             createTar(av[archiveIndex], fileNames, fileCount);
-            voidBlock(av[archiveIndex]);
         }
     } else if (flags[1]){
         if (archiveIndex>0){
             appendTar(av[archiveIndex], fileNames, fileCount);
-            voidBlock(av[archiveIndex]);
         }
-    }
-
-    else if (flags[2]){
+    } else if (flags[2]){
         if (archiveIndex>0){
             listTar(av[archiveIndex]);
+        }
+    } else if (flags[3]){
+        if (archiveIndex>0){
+            addIfNewTar(av[archiveIndex],fileNames, fileCount);
         }
     }
     return 0;
