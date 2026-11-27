@@ -3,12 +3,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <stdlib.h>
-
-//?------------------[TOOLS]------------------
-
-char * typeFlagConvert(int type);
-
-char * base(int n, int l, int base);
+#include "header.h"
 
 //?------------------[WRITE]------------------
 
@@ -28,7 +23,7 @@ void fileWrite(int file, char* str, int strl, int l){
  }
 }
 
-void chksum(int file, int block){
+void writeChksum(int file, int block){
     int sum = 0;
     int i = 0;
     char header[512];

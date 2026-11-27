@@ -2,8 +2,35 @@
 
 #include <stdarg.h>
 #include <stdlib.h>
+#include <stdio.h>
 
 //?------------------[TOOLS]------------------
+
+char * removeNull(char * str, int l){
+    int null = 0;
+        for (int i = 0; i < l; i++){
+            if (str[i] == 0){
+                    null++;
+            }
+        }
+    char * strNoNull = malloc(null);
+    int i2 = 0;
+    for (int i1 = 0; i1<l; i1++){
+        if (str[i1] !=0){
+            strNoNull[i2++] = str[i1];
+        }
+    }
+    return strNoNull;
+}
+
+int total(char * str, int l){
+    int sum = 0;
+    for (int i = 0; i<l; i++){
+        sum += str[i];
+        printf("%c : %d\n", str[i], str[i]);
+    }
+    return sum;
+}
 
 char * typeFlagConvert(int type){
     if (type/4096 == 8){
@@ -32,6 +59,17 @@ char * base(int n, int l, int base){
     str[l] = '\0';
     return str;
 }
+
+int rbase(char * str, int l, int base){
+    int n = 0;
+    int multiLevel = 1;
+    for (int i = l-1; i>=0; i--){
+        n = str[i]*multiLevel-'0';
+        multiLevel*=base;
+    }
+    return n;
+}
+
 
 char * concat(int n, int l, ...){
     va_list args;

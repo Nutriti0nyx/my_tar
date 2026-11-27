@@ -1,0 +1,59 @@
+//?------------------[HEADERS]------------------
+
+#include <sys/types.h>
+
+//?------------------[FLAGS]------------------
+
+void createTar(char * arc, char ** names, int l);
+
+void appendTar(char * arc, char ** names, int l);
+
+void listTar(char * arc);
+
+void addIfNewTar(char * arc, char ** names, int l);
+
+//?------------------[ERRORS]------------------
+
+void errorHandler(int error, char * target, ...);
+
+//?------------------[WRITER]------------------
+
+void fileWrite(int file, char* str, int strl, int l);
+
+void fileWriteLink(int file, char * name);
+
+void writeChksum(int file, int block);
+
+//?------------------[BLOCKS]------------------
+
+int fHeader(int file, char * name, int block);
+
+int fContent(int fileArc, char * name, int block);
+
+int blockcount(int file);
+
+int isEnd(int file, int block);
+
+size_t seekSize(int file, int block);
+
+time_t seekMTime(int file, int block);
+
+int posInTar(int file, char * name);
+
+void voidBlock(int file);
+
+//?------------------[TOOLS]------------------
+
+char * concat(int n, int l, ...);
+
+char ** fileFullName(char * fullName);
+
+char * typeFlagConvert(int type);
+
+char * base(int n, int l, int base);
+
+int rbase(char * str, int l, int base);
+
+char * removeNull(char * str, int l);
+
+int total(char * str, int l);

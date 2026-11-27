@@ -1,6 +1,7 @@
 //?------------------[HEADERS]------------------
 
 #include <stdlib.h>
+#include "header.h"
 
 //?------------------[TYPES]------------------
 
@@ -8,16 +9,6 @@ typedef enum {
     FALSE,
     TRUE
 } bool;
-
-//?------------------[FLAGS]------------------
-
-void createTar(char * arc, char ** names, int l);
-
-void appendTar(char * arc, char ** names, int l);
-
-void listTar(char * arc);
-
-void addIfNewTar(char * arc, char ** names, int l);
 
 //?------------------[MAIN]------------------
 

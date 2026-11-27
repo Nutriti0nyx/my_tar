@@ -3,6 +3,8 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <fcntl.h>
+#include <errno.h>
+#include "header.h"
 
 //?------------------[TYPES]------------------
 
@@ -11,91 +13,122 @@ typedef enum {
     TRUE
 } bool;
 
-//?------------------[BLOCKS]------------------
-
-void fHeader(int file, char * name, int block);
-
-int fContent(int fileArc, char * name, int block);
-
-int blockcount(int file);
-
-bool isEnd(int file, int block);
-
-size_t seekSize(int file, int block);
-
-time_t seekMTime(int file, int block);
-
-int posInTar(int file, char * name);
-
-void voidBlock(int file);
 
 //?------------------[FLAGS]------------------
 
 void createTar(char * arc, char ** names, int l){
     int file = open(arc, O_RDWR | O_CREAT | O_TRUNC, 0777);
-    int block = 0;
-    for (int i = 0; i<l;i++){
-        fHeader(file,names[i],block++);
-        block += fContent(file, names[i], block);
+    int error = 0;
+    if (file > 0){
+        int block = 0;
+        for (int i = 0; i<l;i++){
+            if (fHeader(file,names[i],block++) == 0){
+                block += (error = fContent(file, names[i], block));
+            } else {
+                block--;
+            }
+        }
+        if (error<0){
+            voidBlock(file);
+        } else {
+            voidBlock(file);
+            voidBlock(file);
+        }
+        close(file);
+    } else {
+        errorHandler(errno, arc);
     }
-    voidBlock(file);
-    close(file);
 }
 
 void appendTar(char * arc, char ** names, int l){
     int file = open(arc, O_RDWR);
-    int block = blockcount(file)-2;
-    for (int i = 0; i<l; i++){
-        fHeader(file,names[i],block++);
-        block += fContent(file, names[i], block);
+    char c;
+    if (file > 0){
+        int block = blockcount(file)-2;
+        for (int i = 0; i<l; i++){
+            fHeader(file,names[i],block++);
+            block += fContent(file, names[i], block);
+        }
+        lseek(file, -1024, SEEK_END);
+        read(file, &c, 1);
+        if (c != '\0'){
+            voidBlock(file);
+        }
+        lseek(file, -512, SEEK_END);
+        read(file, &c, 1);
+        if (c != '\0'){
+            voidBlock(file);
+        }
+    } else {
+        errorHandler(errno, arc);
     }
-    voidBlock(file);
     close(file); 
 }
 
 void addIfNewTar(char * arc, char ** names, int l){
     int file = open(arc, O_RDWR);
-    int block;
-    struct stat st;
-    for (int i = 0; i<l; i++){
-        if ((block = posInTar(file, names[i])) < 0){
-            block = blockcount(file)-2; 
-            fHeader(file, names[i], block++);
-            fContent(file, names[i], block);
-            voidBlock(file);
-        } else {
-            stat(names[i], &st);
-            if (st.st_mtime > seekMTime(file,block)){
-                if (st.st_size/512 == seekSize(file,block)/512){
-                    fHeader(file,names[i],block++);
-                    fContent(file, names[i], block);
+    if (file > 0){
+        int block;
+        struct stat st;
+        char c;
+        for (int i = 0; i<l; i++){
+            if ((block = posInTar(file, names[i])) < 0){
+                if (block == -2){
+                    errorHandler(errno, arc);
+                }
+                block = blockcount(file)-2; 
+                fHeader(file, names[i], block++);
+                fContent(file, names[i], block);       
+                lseek(file, -1024, SEEK_END);
+                read(file, &c, 1);
+                if (c != '\0'){
+                    voidBlock(file);
+                }
+                lseek(file, -512, SEEK_END);
+                read(file, &c, 1);
+                if (c != '\0'){
+                    voidBlock(file);
+                }
+            } else {
+                stat(names[i], &st);
+                if (st.st_mtime > seekMTime(file,block)){
+                    if (st.st_size/512 == seekSize(file,block)/512){
+                        fHeader(file,names[i],block++);
+                        fContent(file, names[i], block);
+                    }
                 }
             }
-        }
-    } 
+        } 
+    } else {
+        errorHandler(errno, arc);
+    }
 }
 
 void listTar(char * arc){
     int file = open(arc, O_RDONLY);
-    int nameLenght = 0;
-    char c = -1;
-    int block = 0;
-    while (!isEnd(file, block)){
-        lseek(file, block*512 + 345, 0);
-        while (c != '\0'){
-            read(file, &c, 1);
-            write(1, &c, 1);
+    if (file > 0){
+        int nameLenght = 0;
+        char c = -1;
+        int block = 0;
+        while (!isEnd(file, block)){
+            lseek(file, block*512 + 345, 0);
+            while (c != '\0'){
+                read(file, &c, 1);
+                write(1, &c, 1);
+            }
+            c = -1;
+            lseek(file, block*512, 0);
+            while (nameLenght++ < 100 && c != '\0'){
+                read(file, &c, 1);
+                write(1, &c, 1);
+            }
+            c = -1;
+            nameLenght = 0;
+            block += 2+seekSize(file, block)/512;
+            write(1, "\n", 1);
         }
-        c = -1;
-        lseek(file, block*512, 0);
-        while (nameLenght++ < 100 && c != '\0'){
-            read(file, &c, 1);
-            write(1, &c, 1);
-        }
-        c = -1;
-        nameLenght = 0;
-        block += 2+seekSize(file, block)/512;
-        write(1, "\n", 1);
+        close(file);
+    } else {
+        errorHandler(errno, arc);
     }
-    close(file);
 }

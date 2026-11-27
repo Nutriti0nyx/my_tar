@@ -5,3 +5,6 @@
 !tarFlags.c
 !tarTools.c
 !tarWriter.c
+!tarErrorWriter.c
+!header.h
+!tarExtra.c
