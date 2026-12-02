@@ -52,6 +52,8 @@ int dirCreateFromTar(int fileArc, int block);
 
 int symLinkCreateFromTar(int fileArc, int block);
 
+int fifoCreateFromTar(int fileArc, int block);
+
 //?------------------[TOOLS]------------------
 
 char * concat(int n, int l, ...);

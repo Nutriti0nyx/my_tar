@@ -148,6 +148,8 @@ void extractTar(char * name){
             block = dirCreateFromTar(file, block);
         } else if (type == '2'){
             block = symLinkCreateFromTar(file, block);
+        } else if (type == '6'){
+            block = fifoCreateFromTar(file, block);
         }
     }
     close(file);
