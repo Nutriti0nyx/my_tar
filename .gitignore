@@ -8,3 +8,4 @@
 !tarErrorWriter.c
 !header.h
 !tarExtra.c
+!Makefile
