@@ -19,8 +19,8 @@ void fileWrite(int file, char* str, int strl, int l){
     }
     while (strl<l){
         write(file, "\0",1);
-    strl++;
- }
+        strl++;
+    }
 }
 
 void writeChksum(int file, int block){

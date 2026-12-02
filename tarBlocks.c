@@ -9,8 +9,6 @@
 #include <errno.h>
 #include "header.h"
 
-        #include <stdio.h>
-
 //?------------------[TYPES]------------------
 
 typedef enum {
@@ -26,7 +24,7 @@ int fHeader(int file, char * name, int block){
     char ** prefix_name = fileFullName(name);
     if (lstat(name,&st)==0){
         fileWrite(file, prefix_name[1],-1,100);                                                                                     // name + nulls = 100 | pos : 0
-        fileWrite(file, concat(3, 7, "00", base(st.st_mode, 4, 8), " "), 7, 8);                                                     // perms + null = 8 | pos : 100
+        fileWrite(file, concat(3, 7, "00", base(st.st_mode, 4, 8), " "), 7, 8);                                                     // perms + space + null = 8 | pos : 100
         fileWrite(file, concat(2, 7, base(st.st_uid, 6, 8), " "), 7, 8);                                                            // uid + space + null = 8 | pos : 108
         fileWrite(file, concat(2, 7, base(st.st_gid, 6, 8), " "), 7, 8);                                                            // gid + space + null = 8 | pos : 116
         fileWrite(file, *typeFlagConvert(st.st_mode) == '2' ? "00000000000 " : concat(2, 12, base(st.st_size, 11, 8)," "),12,12);   // size + space = 12 | pos : 124

@@ -58,6 +58,10 @@ int main(int ac, char** av){
         if (archiveIndex>0){
             addIfNewTar(av[archiveIndex],fileNames, fileCount);
         }
+    } else if (flags[4]){
+        if (archiveIndex>0){
+            extractTar(av[archiveIndex]);
+        }
     }
     return 0;
 }

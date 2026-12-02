@@ -7,6 +7,10 @@ void fileNameErr(char * name){
     }
 }
 
+void damagedTarErr(){
+    write(2, "my_tar: Damaged tar archive", 27);
+}
+
 void fileNotFoundErr(char * name){ //* Works
     write(2, "my_tar: ", 8);
     fileNameErr(name);
@@ -49,6 +53,13 @@ void symLinkExceedErr(char * name){ //* Works
     errno = 0;
 }
 
+void nameErr(char * name){ //* Works
+    write(2, "my_tar: ", 8);
+    fileNameErr(name);
+    write(2, ": Cannot open: Invalid name format\n", 34);
+    errno = 0;
+}
+
 void unknownErr(char * name){
     write(2, "my_tar: ", 8);
     fileNameErr(name);
@@ -57,7 +68,9 @@ void unknownErr(char * name){
 }
 
 void errorHandler(int error, char * target, ...){
-    if (error == 2){
+    if (error == -1) {
+        damagedTarErr();
+    } else if (error == 2){
         fileNotFoundErr(target);
     } else if (error == 13){
         fileAccesDeniedErr(target);
@@ -69,6 +82,8 @@ void errorHandler(int error, char * target, ...){
         writeLimitErr(target);
     } else if (error == 62){
         symLinkExceedErr(target);
+    } else if (error == 92){
+        nameErr(target);
     } else {
         unknownErr(target);
     }

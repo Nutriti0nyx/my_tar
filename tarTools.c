@@ -2,8 +2,6 @@
 
 #include <stdarg.h>
 #include <stdlib.h>
-#include <stdio.h>
-
 //?------------------[TOOLS]------------------
 
 char * removeNull(char * str, int l){
@@ -13,13 +11,15 @@ char * removeNull(char * str, int l){
                     null++;
             }
         }
-    char * strNoNull = malloc(null);
+    char * strNoNull = malloc(null+1);
     int i2 = 0;
     for (int i1 = 0; i1<l; i1++){
         if (str[i1] !=0){
-            strNoNull[i2++] = str[i1];
+            strNoNull[i2++] = str[i1];  
         }
     }
+    strNoNull[i2] = 0;
+    free(str);
     return strNoNull;
 }
 
@@ -27,24 +27,23 @@ int total(char * str, int l){
     int sum = 0;
     for (int i = 0; i<l; i++){
         sum += str[i];
-        printf("%c : %d\n", str[i], str[i]);
     }
     return sum;
 }
 
 char * typeFlagConvert(int type){
     if (type/4096 == 8){
-        return "0";
+        return "0";     //File
     } if (type/4096 == 4){
-        return "5";
+        return "5";     //Dirent
     } if (type/4096 == 2){
-        return "4";
+        return "4";     //Perif
     } if (type/4096 == 10){
-        return "2";
+        return "2";     //Symlink
     } if (type/4096 == 6){
-        return "4";
+        return "4";     //Perif
     } if (type/4096 == 1){
-        return "6";
+        return "6";     //FIFO
     }
     return 0;
     //? note : gérer le cas de return '1'
@@ -64,7 +63,7 @@ int rbase(char * str, int l, int base){
     int n = 0;
     int multiLevel = 1;
     for (int i = l-1; i>=0; i--){
-        n = str[i]*multiLevel-'0';
+        n += (str[i]-'0')*multiLevel;
         multiLevel*=base;
     }
     return n;

@@ -132,3 +132,23 @@ void listTar(char * arc){
         errorHandler(errno, arc);
     }
 }
+
+void extractTar(char * name){
+    int file = open(name, O_RDONLY);
+    int block = 0;
+    int prevBlock = -1;
+    char type;
+    while (!isEnd(file,block) && prevBlock != block){
+        lseek(file, 156 + block*512, 0);
+        read(file, &type, 1);
+        prevBlock = block;
+        if (type == '0'){
+            block = fileCreateFromTar(file,block);
+        } else if (type == '5'){
+            block = dirCreateFromTar(file, block);
+        } else if (type == '2'){
+            block = symLinkCreateFromTar(file, block);
+        }
+    }
+    close(file);
+}

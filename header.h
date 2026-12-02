@@ -12,6 +12,8 @@ void listTar(char * arc);
 
 void addIfNewTar(char * arc, char ** names, int l);
 
+void extractTar(char * name);
+
 //?------------------[ERRORS]------------------
 
 void errorHandler(int error, char * target, ...);
@@ -41,6 +43,14 @@ time_t seekMTime(int file, int block);
 int posInTar(int file, char * name);
 
 void voidBlock(int file);
+
+//?------------------[EXTRA]------------------
+
+int fileCreateFromTar(int fileArc, int block);
+
+int dirCreateFromTar(int fileArc, int block);
+
+int symLinkCreateFromTar(int fileArc, int block);
 
 //?------------------[TOOLS]------------------
 
