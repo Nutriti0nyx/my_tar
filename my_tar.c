@@ -63,5 +63,7 @@ int main(int ac, char** av){
             extractTar(av[archiveIndex]);
         }
     }
+    free(flags);
+    free(fileNames);
     return 0;
 }

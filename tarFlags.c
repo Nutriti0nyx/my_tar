@@ -2,6 +2,7 @@
 
 #include <sys/stat.h>
 #include <unistd.h>
+#include <stdlib.h>
 #include <fcntl.h>
 #include <errno.h>
 #include "header.h"
@@ -133,6 +134,8 @@ void listTar(char * arc){
     }
 }
 
+
+
 void extractTar(char * name){
     int file = open(name, O_RDONLY);
     int block = 0;
@@ -150,6 +153,21 @@ void extractTar(char * name){
             block = symLinkCreateFromTar(file, block);
         } else if (type == '6'){
             block = fifoCreateFromTar(file, block);
+        } else {
+            if (chksum(file, block)){
+                char * fname = getNameFromTar(file, block);
+                errorHandler(-2, fname);
+                char * size = malloc(12);
+                lseek(file, 124 + block*512,0);
+                read(file, size, 11);
+                size[11] = 0;
+            int sizeInt = rbase(size, 11, 8);
+            block += sizeInt/512 + 1 + (sizeInt%512 == 0 ? 0 : 1);
+            free(size);
+            } else {
+                errorHandler(-1, "");
+            }
+
         }
     }
     close(file);

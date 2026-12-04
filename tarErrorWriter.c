@@ -11,14 +11,20 @@ void damagedTarErr(){
     write(2, "my_tar: Damaged tar archive", 27);
 }
 
-void fileNotFoundErr(char * name){ //* Works
+void unsupportedFileErr(char * name){
+    write(2, "my_tar: ", 8);
+    fileNameErr(name);
+    write(2, ": Unsupported file type\n", 24);
+}
+
+void fileNotFoundErr(char * name){ 
     write(2, "my_tar: ", 8);
     fileNameErr(name);
     write(2, ": Cannot stat: No such file or directory\n", 41);
     errno = 0;
 }
 
-void fileAccesDeniedErr(char * name){ //* Works
+void fileAccesDeniedErr(char * name){ 
     write(2, "my_tar: ", 8);
     fileNameErr(name);
     write(2, ": Cannot open: Permission denied\n", 33);
@@ -46,14 +52,14 @@ void writeLimitErr(char * name){ //? Supposed to
     errno = 0;
 }
 
-void symLinkExceedErr(char * name){ //* Works
+void symLinkExceedErr(char * name){
     write(2, "my_tar: ", 8);
     fileNameErr(name);
     write(2, ": Cannot open: Too many levels of symbolic links\n", 49);
     errno = 0;
 }
 
-void nameErr(char * name){ //* Works
+void nameErr(char * name){ 
     write(2, "my_tar: ", 8);
     fileNameErr(name);
     write(2, ": Cannot open: Invalid name format\n", 34);
@@ -68,7 +74,9 @@ void unknownErr(char * name){
 }
 
 void errorHandler(int error, char * target, ...){
-    if (error == -1) {
+    if (error == -2){
+        unsupportedFileErr(target); 
+    } else if (error == -1){
         damagedTarErr();
     } else if (error == 2){
         fileNotFoundErr(target);

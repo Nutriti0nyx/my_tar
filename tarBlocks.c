@@ -23,24 +23,30 @@ int fHeader(int file, char * name, int block){
     lseek(file, 0+512*block, 0);
     char ** prefix_name = fileFullName(name);
     if (lstat(name,&st)==0){
-        fileWrite(file, prefix_name[1],-1,100);                                                                                     // name + nulls = 100 | pos : 0
-        fileWrite(file, concat(3, 7, "00", base(st.st_mode, 4, 8), " "), 7, 8);                                                     // perms + space + null = 8 | pos : 100
-        fileWrite(file, concat(2, 7, base(st.st_uid, 6, 8), " "), 7, 8);                                                            // uid + space + null = 8 | pos : 108
-        fileWrite(file, concat(2, 7, base(st.st_gid, 6, 8), " "), 7, 8);                                                            // gid + space + null = 8 | pos : 116
-        fileWrite(file, *typeFlagConvert(st.st_mode) == '2' ? "00000000000 " : concat(2, 12, base(st.st_size, 11, 8)," "),12,12);   // size + space = 12 | pos : 124
-        fileWrite(file, concat(2, 12, base(st.st_mtime, 11, 8), " "), 12, 12);                                                      // mod-time + space = 12 | pos : 136
-        fileWrite(file, "        ", 8, 8);                                                                                          // 8 spaces = 8 | pos : 148
-        fileWrite(file, typeFlagConvert(st.st_mode),1,1);                                                                           // flag = 1 | pos : 156 
-        fileWriteLink(file, name);                                                                                                  // link + nulls = 100 | pos : 157
-        fileWrite(file, "ustar\0", 6, 6);                                                                                           // ustar + null = 6 | pos : 257
-        fileWrite(file, "00", 2, 2);                                                                                                // 00 | pos : 263
-        fileWrite(file, getpwuid(st.st_uid)->pw_name,-1,32);                                                                        // user + nulls = 32 | pos : 265
-        fileWrite(file, getgrgid(st.st_gid)->gr_name,-1,32);                                                                        // guest + nulls = 32 | pos : 297 
-        fileWrite(file, concat(2, 7, base(minor(st.st_rdev),6,8)," "),7,8);                                                         // minor + space + null = 8 | pos : 329
-        fileWrite(file, concat(2, 7, base(major(st.st_rdev),6,8)," "),7,8);                                                         // major + space + null = 8 | pos : 337
-        fileWrite(file, prefix_name[0],-1,155);                                                                                     // prefix + nulls = 155 | pos : 345
-        fileWrite(file, "\0\0\0\0\0\0\0\0\0\0\0\0", 12, 12);                                                                        // nulls = 12 | pos = 500
-        writeChksum(file,block);                                                                                                    // chksum + null + space = 8 | pos = 148
+        char flag = *typeFlagConvert(st.st_mode);
+        if (flag == '_'){
+            errorHandler(-2, name);
+        return -1;
+        }
+        fileWrite(file, prefix_name[1],-1,100, 1);                                                                                     // name + nulls = 100 | pos : 0
+        fileWrite(file, concat(3, 7, "00", base(st.st_mode, 4, 8), " "), 7, 8, 1);                                                     // perms + space + null = 8 | pos : 100
+        fileWrite(file, concat(2, 7, base(st.st_uid, 6, 8), " "), 7, 8, 1);                                                            // uid + space + null = 8 | pos : 108
+        fileWrite(file, concat(2, 7, base(st.st_gid, 6, 8), " "), 7, 8, 1);                                                            // gid + space + null = 8 | pos : 116
+        fileWrite(file, flag == '2' ? "00000000000 " : concat(2, 12, base(st.st_size, 11, 8)," "), 12, 12, flag == '2' ? 0 : 1);       // size + space = 12 | pos : 124
+        fileWrite(file, concat(2, 12, base(st.st_mtime, 11, 8), " "), 12, 12, 1);                                                      // mod-time + space = 12 | pos : 136
+        fileWrite(file, "        ", 8, 8, 0);                                                                                          // 8 spaces = 8 | pos : 148
+        fileWrite(file, &flag, 1, 1, 0);                                                                                               // flag = 1 | pos : 156 
+        fileWriteLink(file, name);                                                                                                     // link + nulls = 100 | pos : 157
+        fileWrite(file, "ustar\0", 6, 6, 0);                                                                                           // ustar + null = 6 | pos : 257
+        fileWrite(file, "00", 2, 2, 0);                                                                                                // 00 | pos : 263
+        fileWrite(file, getpwuid(st.st_uid)->pw_name,-1,32, 0);                                                                        // user + nulls = 32 | pos : 265
+        fileWrite(file, getgrgid(st.st_gid)->gr_name,-1,32, 0);                                                                        // guest + nulls = 32 | pos : 297 
+        fileWrite(file, concat(2, 7, base(minor(st.st_rdev), 6, 8)," "), 7, 8, 1);                                                     // minor + space + null = 8 | pos : 329
+        fileWrite(file, concat(2, 7, base(major(st.st_rdev), 6, 8)," "), 7, 8, 1);                                                     // major + space + null = 8 | pos : 337
+        fileWrite(file, prefix_name[0], -1, 155, 1);                                                                                   // prefix + nulls = 155 | pos : 345
+        fileWrite(file, "\0\0\0\0\0\0\0\0\0\0\0\0", 12, 12, 0);                                                                        // nulls = 12 | pos = 500
+        writeChksum(file,block);                                                                                                       // chksum + null + space = 8 | pos = 148
+        free(prefix_name);
         return 0;
     } else {
         errorHandler(errno, name);
@@ -70,14 +76,14 @@ int fContent(int fileArc, char * name, int block){
     } else {
         errorHandler(errno, name);
         lseek(fileArc, 512*(block-1), 0);
-        fileWrite(fileArc,"",0,512);
+        fileWrite(fileArc,"",0,512, 0);
         return -1;
     }
 }
 
 void voidBlock(int file){
     lseek(file, 0, SEEK_END);
-    fileWrite(file,"",0,512);
+    fileWrite(file,"",0,512, 0);
 }
 
 int blockcount(int file){

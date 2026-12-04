@@ -20,7 +20,7 @@ void errorHandler(int error, char * target, ...);
 
 //?------------------[WRITER]------------------
 
-void fileWrite(int file, char* str, int strl, int l);
+void fileWrite(int file, char* str, int strl, int l, int f);
 
 void fileWriteLink(int file, char * name);
 
@@ -45,6 +45,10 @@ int posInTar(int file, char * name);
 void voidBlock(int file);
 
 //?------------------[EXTRA]------------------
+
+char * getNameFromTar(int file, int block);
+
+int chksum(int file, int block);
 
 int fileCreateFromTar(int fileArc, int block);
 

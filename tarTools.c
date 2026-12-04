@@ -45,8 +45,7 @@ char * typeFlagConvert(int type){
     } if (type/4096 == 1){
         return "6";     //FIFO
     }
-    return 0;
-    //? note : gérer le cas de return '1'
+    return "_";
 }
 
 char * base(int n, int l, int base){
